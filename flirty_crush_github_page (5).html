@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do You Love Me?</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<style>
+  body {margin:0; font-family: 'Pacifico', cursive; background: linear-gradient(135deg, #330000, #000000); display:flex; justify-content:center; align-items:center; height:100vh; overflow:hidden;}
+  .screen {position:absolute; width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px; transition:all 0.5s ease;}
+  .hidden {opacity:0; pointer-events:none;}
+  button {padding:20px 40px; margin:15px; border:none; border-radius:30px; cursor:pointer; font-size:2.2em; background:linear-gradient(45deg, #ff0000, #ff6699, #ff0000); color:#fff; font-weight:bold; transition:0.3s;}
+  button:hover {transform:scale(1.15); background:linear-gradient(45deg, #ff6699, #ff0000, #ff9999);}
+  #slider {width:80%; margin:30px 0;}
+  #sliderVal {font-size:2.2em; color:#ff6666; margin-top:10px;}
+  .rain, .hearts {position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;}
+  @keyframes fall {0% {transform:translateY(-20px);} 100% {transform:translateY(100vh);}}
+  h1 {font-size:3.5em; color:#ff9999; margin-bottom:20px; text-shadow: 2px 2px 10px #000;} 
+  p {font-size:2em; color:#ffcccc; text-shadow:1px 1px 6px #000;}
+</style>
+</head>
+<body>
+
+<div id="screen1" class="screen">
+  <h1>Do you love me?</h1>
+  <button onclick="chooseLove(true);startFloatingHearts('screenYes')">YESSSSSSSSSSSSS</button>
+  <button onclick="chooseLove(false)">noo :(((((((((</button>
+</div>
+
+<div id="screenNo" class="screen hidden">
+  <canvas class="rain"></canvas>
+  <h1>🥺 Aw... I guess my heart’s raining too...</h1>
+  <button onclick="retryLove()">Retry?</button>
+</div>
+
+<div id="screenYes" class="screen hidden">
+  <h1>How much do you love me? (0-100)</h1>
+  <input type="range" id="slider" min="0" max="100" value="50">
+  <p id="sliderVal">50</p>
+  <button onclick="submitSlider();kissAnimation();startFloatingHearts('screenFinal')">Submit</button>
+  <p id="egoLine" style="color:#ff9999; font-size:2em;"></p>
+  <canvas class="hearts"></canvas>
+</div>
+
+<div id="screenFinal" class="screen hidden">
+  <h1>Will you be the petrol to my engine? Will you be mine forever?</h1>
+  <button onclick="finalYes();kissAnimation();startFloatingHearts('screenEnd')">YESSSSSSSSSSSSS</button>
+  <button onclick="finalNo()">noo :(((((((((</button>
+  <canvas class="hearts"></canvas>
+</div>
+
+<div id="screenEnd" class="screen hidden">
+  <p style="font-size:2em;">shanzay, i love u sfm man idk what i wud be without u litr man ur the bestest person i ever met and the time on call i spend w u litr i wud leave anything to call w u and i cant wait to meet u irl cuz ur such an amazing person i know we havent ben together for long but idk man i just dont know how to express my love for you. You’re the reason I randomly smile at my phone like an idiot. If there’s a timeline where I get to love you for a long time… I’m trying to be in that one. You really are my light in everything. i love u the mostt mwahhh 💖💘🥰</p>
+  <canvas class="hearts"></canvas>
+</div>
+
+<script>
+let slider = document.getElementById('slider');
+let sliderVal = document.getElementById('sliderVal');
+let egoLine = document.getElementById('egoLine');
+slider.oninput = ()=>{sliderVal.textContent = slider.value;}
+
+function chooseLove(answer){
+  document.getElementById('screen1').classList.add('hidden');
+  if(answer){ document.getElementById('screenYes').classList.remove('hidden'); startFloatingHearts('screenYes');}
+  else{ document.getElementById('screenNo').classList.remove('hidden'); startRain();}
+}
+
+function submitSlider(){
+  if(slider.value==100){ document.getElementById('screenYes').classList.add('hidden'); document.getElementById('screenFinal').classList.remove('hidden'); startFloatingHearts('screenFinal');}
+  else{ egoLine.textContent = "nope that’s not enough for my ego 😭 try 100";}
+}
+
+function finalYes(){ document.getElementById('screenFinal').classList.add('hidden'); document.getElementById('screenEnd').classList.remove('hidden'); startFloatingHearts('screenEnd'); kissAnimation();}
+function finalNo(){ document.getElementById('screenFinal').classList.add('hidden'); document.getElementById('screenNo').classList.remove('hidden'); startRain();}
+
+function retryLove(){
+  document.getElementById('screenNo').classList.add('hidden');
+  document.getElementById('screen1').classList.remove('hidden');
+}
+
+function startRain(){
+  let canvas = document.querySelector('#screenNo .rain');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let ctx = canvas.getContext('2d');
+  let drops = [];
+  for(let i=0;i<100;i++){drops.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, l:Math.random()*15+5, s:Math.random()*2+2, color:`hsl(${Math.random()*360}, 100%, 70%)`});}
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drops.forEach(d=>{
+      ctx.fillStyle=d.color;
+      drawHeart(ctx,d.x,d.y,5);
+      d.y+=d.s;
+      if(d.y>canvas.height){d.y=-20; d.x=Math.random()*canvas.width;}
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+function drawHeart(ctx,x,y,size){
+  ctx.save();
+  ctx.beginPath();
+  let topCurveHeight = size * 0.3;
+  ctx.moveTo(x, y + topCurveHeight);
+  ctx.bezierCurveTo(x, y, x - size/2, y, x - size/2, y + topCurveHeight);
+  ctx.bezierCurveTo(x - size/2, y + (size+topCurveHeight)/2, x, y + (size+topCurveHeight)/1.2, x, y + size);
+  ctx.bezierCurveTo(x, y + (size+topCurveHeight)/1.2, x + size/2, y + (size+topCurveHeight)/2, x + size/2, y + topCurveHeight);
+  ctx.bezierCurveTo(x + size/2, y, x, y, x, y + topCurveHeight);
+  ctx.fillStyle='red';
+  ctx.fill();
+  ctx.restore();
+}
+
+function kissAnimation(){
+  startFloatingHearts('screenYes');
+  startFloatingHearts('screenFinal');
+  startFloatingHearts('screenEnd');
+}
+
+function startFloatingHearts(screenId){
+  let canvas = document.querySelector('#'+screenId+' .hearts');
+  if(!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let ctx = canvas.getContext('2d');
+  let hearts = [];
+  for(let i=0;i<30;i++){hearts.push({x:Math.random()*canvas.width, y:canvas.height+Math.random()*100, size:Math.random()*20+10, s:Math.random()*1.5+0.5});}
+  function animateHearts(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    hearts.forEach(h=>{
+      drawHeart(ctx,h.x,h.y,h.size);
+      h.y-=h.s;
+      if(h.y<-30){h.y=canvas.height+20; h.x=Math.random()*canvas.width;}
+    });
+    requestAnimationFrame(animateHearts);
+  }
+  animateHearts();
+}
+</script>
+
+</body>
+</html>
